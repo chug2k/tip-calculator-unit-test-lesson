@@ -1,6 +1,6 @@
 export type Currency = 'USD' | 'VND';
 
-export function formatCurrency(amount: number, currency: Currency): string {
+export function formatCurrency(amount: number, currency: string): string {
   if (currency === 'USD') {
     const rounded = Math.round(amount * 100) / 100;
     const isNegative = rounded < 0;

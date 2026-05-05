@@ -33,8 +33,61 @@ tests/
 
 - **DO NOT pre-fix `currency.ts`.** It ships with `Math.floor` for VND on purpose. Participants discover the bug in demo moment 4 when their parameterized test for `1234.5 VND → '₫1,235'` goes red. After they find it, change `Math.floor` to `Math.round` on the line marked `// DEMO BUG TARGET`.
 - **`split.test.ts`, `currency.test.ts`, `discount.test.ts` start with `describe.skip`.** Remove `.skip` when each round begins. This keeps the very first `npm test` run all-green.
-- **Demo moment 6 (receipt.ts integration bug):** during the workshop, after Claude scaffolds the new `groupDiscount` feature, you'll have updated `splitBill` to take an `applyGroupDiscount: true` parameter, updated `receipt.ts` to pass it for 6+ people, and added a 6-person test in `receipt.test.ts`. To trigger the bug: comment out the line in `receipt.ts` that passes `applyGroupDiscount: true`. The unit test for `splitBill` stays green, the integration test in `receipt.test.ts` goes red.
 - **Emergency reset:** `git restore src/ tests/` returns everything to the starting state.
+
+## Demo 6 — exact instructor playbook (read this before running the workshop)
+
+Demo 6 only works if Claude generates a specific API shape. Pin it down.
+
+**Step 1 — feature prompt (give to Claude Code verbatim):**
+
+> Update `src/split.ts`. Add a third positional parameter `applyGroupDiscount` (default `false`) to `splitBill`. When `applyGroupDiscount === true` AND `people >= 6`, return the per-person amount with a 5% discount applied: `Math.round((total / people) * 0.95 * 100) / 100`. Don't change the existing two-argument behavior. Don't modify any other file.
+
+**Step 2 — tests prompt:**
+
+> Read `src/split.ts` and add tests in `tests/split.test.ts` for the new `applyGroupDiscount` parameter. Cover: 5 people with discount enabled (no discount applied — boundary), 6 people with discount enabled (discount applied), and the existing 4-people two-argument case still passes.
+
+**Step 3 — wire it into receipts (instructor types this manually after critiquing Claude's tests):**
+
+In `src/receipt.ts`, change:
+```ts
+const perPerson = splitBill(total, people);
+```
+to:
+```ts
+const perPerson = splitBill(total, people, true);
+```
+
+**Step 4 — add the integration test (instructor types this manually):**
+
+Add to `tests/receipt.test.ts`:
+```ts
+it('applies 5% group discount when 6+ people split', () => {
+  const items = [{ name: 'Pizza', price: 60 }];
+  const result = calculateReceipt(items, 0, '', 6);
+  expect(result.perPerson).toBe(9.5); // 60 / 6 = 10, with 5% off = 9.5
+});
+```
+
+Run `npm test` — all green.
+
+**Step 5 — introduce the bug (the demo moment):**
+
+In `src/receipt.ts`, change:
+```ts
+const perPerson = splitBill(total, people, true);
+```
+to:
+```ts
+const perPerson = splitBill(total, people);   // bug: lost the third arg
+```
+
+`split.test.ts` stays green (function works in isolation).
+`receipt.test.ts` "applies 5% group discount" test goes red (perPerson is 10, expected 9.5).
+
+That's the integration catch.
+
+Revert. Done.
 
 ## Workshop timeline alignment
 

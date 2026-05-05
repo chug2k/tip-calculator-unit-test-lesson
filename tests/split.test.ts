@@ -16,5 +16,6 @@ describe.skip('splitBill', () => {
   it('throws when people is 0', () => {
     // TODO: assert that splitBill(100, 0) throws an error
     // hint: you'll need an arrow function — expect(() => yourCall).toThrow()
+    expect.fail('TODO: replace this with a real assertion');
   });
 });

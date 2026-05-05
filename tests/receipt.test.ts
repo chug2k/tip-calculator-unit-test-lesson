@@ -28,12 +28,13 @@ describe('calculateReceipt (integration)', () => {
     expect(result.perPerson).toBe(99);
   });
 
-  // INSTRUCTOR / WORKSHOP — Demo moment 6:
-  // After Claude scaffolds the groupDiscount feature in splitBill, add a 6-person test here.
-  // Example:
-  //   items totaling $60, 0% tip, no code, 6 people
-  //   without group discount: perPerson = 10
-  //   with 5% group discount: perPerson = 9.5
-  // Then break src/receipt.ts (e.g. comment out the `applyGroupDiscount: true` arg)
-  // → splitBill unit tests stay green, this test goes red. The integration catch.
+  // INSTRUCTOR — Demo 6: see README.md "Demo 6 — exact instructor playbook" for the full
+  // step-by-step. Quick version: after Claude adds `applyGroupDiscount` as the third
+  // param to splitBill, add this test, run all green, then introduce the bug.
+  //
+  //   it('applies 5% group discount when 6+ people split', () => {
+  //     const items = [{ name: 'Pizza', price: 60 }];
+  //     const result = calculateReceipt(items, 0, '', 6);
+  //     expect(result.perPerson).toBe(9.5); // 60/6 = 10, with 5% off = 9.5
+  //   });
 });
