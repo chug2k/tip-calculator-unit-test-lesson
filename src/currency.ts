@@ -13,9 +13,7 @@ export function formatCurrency(amount: number, currency: string): string {
   }
 
   if (currency === 'VND') {
-    // DEMO BUG TARGET — should be Math.round, ships as Math.floor on purpose.
-    // Participants discover this in demo moment 4 when their VND row fails.
-    const truncated = Math.floor(amount);
+    const truncated = Math.round(amount);
     return '₫' + truncated.toLocaleString('en-US');
   }
 

@@ -26,7 +26,7 @@ export function calculateReceipt(
   const afterDiscount = discount.finalSubtotal;
   const tipAmount = Math.round(calculateTip(afterDiscount, tipPercent) * 100) / 100;
   const total = Math.round((afterDiscount + tipAmount) * 100) / 100;
-  const perPerson = splitBill(total, people);
+  const perPerson = splitBill(total, people, true);
 
   return {
     subtotal,
