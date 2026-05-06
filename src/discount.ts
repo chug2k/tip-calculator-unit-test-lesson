@@ -20,3 +20,10 @@ export function applyDiscount(subtotal: number, code: string): DiscountResult {
     code,
   };
 }
+
+export function groupDiscount(subtotal: number, people: number): number {
+  if (people >= 6) {
+    return Math.round(subtotal * 0.9 * 100) / 100;
+  }
+  return subtotal;
+}
